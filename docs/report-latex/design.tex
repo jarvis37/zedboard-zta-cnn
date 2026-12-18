@@ -1,0 +1,151 @@
+\begin{abstract}
+A trained classifier can pass a software accuracy test and still fail on an embedded accelerator because of incompatible operators, integer encodings or memory interfaces. We address these problems on a ZedBoard with a Xilinx Zynq-7020. We compare three hardware-aware networks, select ZTA-Plain and convert a per-tensor quantized model to unsigned eight-bit storage. We connect four programmable ztachip cores to shared DDR through a 64-bit AXI interface and implement all seven convolutions on the accelerator. The board correctly classifies 8,831 of 10,000 CIFAR-10 test images. All 100,000 output bytes match an integer reference. With inputs resident in DDR, the tuned accelerator averages 27.850 ms per image versus 39.426 ms for an optimized Cortex-A9 on the same board. The sixth convolution accounts for nearly 45\% of the time saved. Four active cores deliver a $3.05\times$ speedup over one, while the routed design consumes 82.14\% of block RAM. Estimated on-chip energy increases despite the latency reduction. These results identify where parallel processing helps and which memory and power constraints remain.
+\end{abstract}
+\noindent\textbf{\textit{Impact Statement---}}A single development board lets students and engineers test a classifier against a software reference, measure the cost of individual layers and compare programmable logic with a processor. Separating numerical agreement, recognition accuracy and energy estimates helps identify whether a defect lies in training, integer arithmetic or hardware integration. The design illustrates why a faster accelerator may require more energy per image.\par
+\begin{IEEEkeywords}
+CIFAR-10, convolutional neural networks, field-programmable gate arrays, integer quantization, ZedBoard, ztachip.
+\end{IEEEkeywords}
+\section{Introduction}
+\subsection{Motivation}
+A small image classifier spends most of its arithmetic on repeated dot products. Field-programmable gate arrays (FPGAs) can evaluate independent products concurrently, but the available parallelism depends on how quickly the design supplies pixels and weights. Zhang et al. connected this design choice to memory bandwidth \cite{zhang}. Qiu et al. demonstrated fixed-point inference on an embedded Zynq device \cite{qiu}. Streaming binary networks such as FINN \cite{finn} and low-latency designs for physics \cite{duarte} illustrate how the hardware changes with the model and application.
+
+We study a practical question. If the trained model, integer arithmetic and inputs remain fixed, how much time does a programmable accelerator save over the processor on the same device? Integer-only execution \cite{jacob} and quantization choices \cite{krish} determine which model can run. MLPerf Tiny \cite{tiny} motivates reporting quality alongside timing. We use its 85\% CIFAR-10 quality target as context. Our local experiments do not constitute a benchmark submission.
+
+\subsection{Scope and contributions}
+We build on Nguyen's open-source ztachip \cite{zta}. We retain its programmable processing cores and adapt the data path and firmware for the ZedBoard. Our contributions comprise a model compatibility check, a verified conversion path, a shared-memory integration and an experimental comparison against the ARM processor. We isolate how active core count, pooling and convolution shape influence latency.
+
+Sections II and III review prior work and define the test. Sections IV and V describe the trained classifier and hardware. Sections VI and VII give the protocol and results. Section VIII discusses limitations and Section IX concludes.
+
+\section{Related Work and Research Gap}
+\begin{table*}[!t]
+\caption{Related work and the scope of comparison. Rates refer to each study's own workload and measurement boundary.}
+\label{lit}\centering\small
+\begin{tabular}{@{}p{.134\textwidth}p{.194\textwidth}p{.14\textwidth}p{.199\textwidth}p{.235\textwidth}@{}}
+\toprule
+Study & Technique & Data & Reported measure & Interpretation for this project\\\midrule
+Zhang et al. \cite{zhang} & Roofline-guided loop and buffer design & ImageNet, AlexNet & 61.62 GFLOP/s on VC707 & Arithmetic throughput alone cannot predict single-image latency.\\[3pt]
+Qiu et al. \cite{qiu} & Dynamic fixed point on XC7Z045 & ImageNet, VGG16 & 137 GOP/s averaged over the CNN & Network and device differ. Fixed-point precision remains a design choice.\\[3pt]
+FINN \cite{finn} & Binary streaming dataflow on ZC706 & CIFAR-10 & 80.1\%, 21,906 images/s & A specialized pipeline can start new images before previous images finish.\\[3pt]
+Jacob et al. \cite{jacob} & Integer inference with affine scales & ImageNet, COCO & Accuracy and latency for 8-bit inference & Defines the scale and offset arithmetic. The target also constrains tensor layout.\\[3pt]
+MLPerf Tiny \cite{tiny} & Standardized embedded inference tasks & CIFAR-10 & 85\% quality target & A useful quality threshold. Our local timing protocol differs.\\[3pt]
+ReBNet \cite{reb} & Residual binarization with three levels & CIFAR-10 & 86.98\% at $M=3$ & Extra binary levels improve representation at additional compute cost.\\[3pt]
+Slimani and Boudjit \cite{slimani} & HLS accelerator on PYNQ-Z1 & CIFAR-10 & 74\% in FPGA results, 600 images in about 4 s & A related XC7Z020 design with a smaller evaluation set and different CNN.\\[3pt]
+This work & Four programmable cores and RV32 on ZedBoard & CIFAR-10 & 88.31\%, 27.850 ms per image & Identical integer scores on ARM and ZTA. Timing starts with inputs in DDR.\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\subsection{Precision and specialization}
+Table~\ref{lit} separates three design choices. A designer can restructure loops for a fixed network, reduce arithmetic precision or retain a programmable engine and adapt the network. ReBNet \cite{reb} recovers information by approximating a value through successive binary residuals. Our implementation retains eight-bit values and amortizes scheduling over groups of output pixels. Its execution cost includes intermediate transfers at layer boundaries.
+
+The PYNQ-Z1 study \cite{slimani} provides a useful comparison because its device also belongs to the XC7Z020 family. Dividing its reported 600-image batch by four seconds gives about 150 images/s. The higher numerical accuracy recorded here and the higher batch rate there reflect two different models and protocols. An equal comparison would require identical weights, image order, timing boundaries and precision. Following the comparative approach of Wang et al. \cite{wang}, we first hold the workload fixed and vary the execution platform.
+
+\subsection{Research gap}
+The published results do not establish that a model exported by a modern training stack will preserve every score when executed on this port. Three interfaces need independent checks. The graph must expose supported operators, the tensor bytes must retain their intended real values, and the accelerator must read those bytes through the Zynq memory path. A label-only test can miss a broken output channel if another channel still wins. This motivates comparison of the entire output vector.
+
+\section{Problem Definition}
+Let $x_i$ be a $32\times32$ RGB image from CIFAR-10 \cite{cifar}, and $y_i$ its class. For fixed quantized parameters $\theta$, define $r_i$ as the ten-byte result from the integer reference and $q_i^p$ as the result on platform $p$. Our objective is to minimize mean inference time subject to
+\begin{equation}
+ q_{ij}^p=r_{ij}\quad \forall i,j,\qquad
+ R_k\leq B_k,\qquad S_{\rm setup}\geq0 ,
+\end{equation}
+where $R_k$ and $B_k$ denote use and capacity of resource $k$ and $S_{\rm setup}$ denotes worst setup slack. We check hold timing separately. The classification criterion is
+\begin{equation}
+ A_p=\frac{1}{N}\sum_{i=1}^{N}
+ \mathbf{1}\{\arg\max_j q_{ij}^p=y_i\}.
+\end{equation}
+The lowest index wins a tie. Accuracy measures recognition, whereas equality with $r_i$ measures implementation fidelity. A wrong class with ten matching bytes is a model error. A single differing byte calls for implementation investigation even when the label is correct.
+
+\section{Model Design and Conversion}
+\subsection{Data and training protocol}
+We split 50,000 training images into 45,000 training and 5,000 validation samples. The test partition contains 1,000 images in each of ten classes. Training uses TensorFlow \cite{tf} with four-pixel reflection padding, random crops and horizontal flips. We use batches of 128, stochastic gradient descent with Nesterov momentum 0.9, weight decay $5\times10^{-4}$ and label smoothing 0.1. The learning rate follows a cosine schedule from 0.05 to 1\% of that value. We retain the checkpoint with the best validation accuracy.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=.96\columnwidth]{learning.pdf}
+\caption{Recorded training (dashed) and validation (solid) metrics. Each curve stops at the last trained epoch. Augmentation applies only to training.}\label{learn}
+\end{figure}
+\begin{table}[!t]\centering
+\caption{Software model selection. Top-1 accuracy in percent. PC and PT denote per-channel and per-tensor INT8.}\label{models}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Model & M MACs & FP32 & PC & PT & UINT8\\\midrule
+Plain & 38.6 & 88.38 &88.44&88.39&88.30\\
+Mobile &16.5&86.42&86.09&86.18&86.18\\
+ResNet8 &14.6&83.39&83.30&83.24&83.23\\
+Baseline &1.9&76.57&76.58&76.55&76.61\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Selecting an executable model}
+The baseline uses conventional pooling and a dense head, which fail the target compatibility checks. ZTA-Mobile separates spatial filtering from channel mixing through depthwise and pointwise convolutions. ZTA-ResNet8 uses residual addition and $3\times3$ stride-two shortcuts. Their respective parameter counts are 139,722 and 99,194. ZTA-Plain uses 289,642 parameters but has the strongest validation result. Its validation accuracy peaks at 89.12\% in a 40-epoch run, compared with 86.24\% and 83.56\% in the two 25-epoch runs (Fig.~\ref{learn}). The unequal training budgets limit architectural attribution.
+
+Table~\ref{models} records the software phase. Plain gains 2.12 percentage points over Mobile in UINT8 while requiring about 2.34 times as many multiply--accumulates (MACs). We prioritize accuracy and regular convolution shapes. No hardware latency is inferred for the other candidates.
+
+\begin{table}[!t]\centering
+\caption{ZTA-Plain execution shapes for one image. MAC counts exclude bias, pooling and rescaling.}\label{shapes}
+\begin{tabular}{@{}lcrrr@{}}\toprule
+Stage & Kernel / stride & Inputs & Output shape & MACs\\\midrule
+C1 & $3/1$ &3&$32^2\times32$&884,736\\
+C2 & $3/1$ &32&$32^2\times32$&9,437,184\\
+C3 & $3/2$ &32&$16^2\times64$&4,718,592\\
+C4 & $3/1$ &64&$16^2\times64$&9,437,184\\
+C5 & $3/2$ &64&$8^2\times128$&4,718,592\\
+C6 & $3/1$ &128&$8^2\times128$&9,437,184\\
+Average & $8/8$ &128&$1^2\times128$&---\\
+C7 & $1/1$ &128&$1^2\times10$&1,280\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Feature extraction and classification}
+Each feature block applies convolution, batch normalization and rectification during training. Batch normalization can be folded into the channel weights and bias at export. C3 and C5 halve spatial dimensions while doubling the number of channels. This replaces an intermediate max-pooling operator with learned downsampling. Table~\ref{shapes} shows why layers of different sizes can have equal arithmetic cost. The MAC count is $H_oW_oC_oK^2C_i$ for a square kernel of width $K$. C6 has one sixteenth of the sites of C2 and sixteen times its input--output channel product.
+
+For each final feature channel, the controller adds the 64 samples, adds 32 for rounding and shifts right by six. The last convolution mixes 128 channel averages into ten class scores. A shared positive scale preserves ordering, allowing direct classification without softmax. Output bytes are scores rather than calibrated probabilities.
+
+\subsection{Quantization and graph checks}
+We calibrate ranges with 500 training images. Under affine quantization a stored code $q$ represents $s(q-z)$ with scale $s>0$ and zero point $z$. An INT8 value becomes a UINT8 value through
+\begin{equation}
+ q_u=q_s+128,\quad z_u=z_s+128,\quad
+ s(q_u-z_u)=s(q_s-z_s).
+\end{equation}
+For example, $q_s=-23$ and $z_s=-5$ become 105 and 123. Both represent $-18s$. The rewriter changes eligible byte buffers, tensor types and zero points together. Biases remain wide signed integers. This identity preserves represented values. Interpreter rounding and integer kernels still require separate tests.
+
+The 21-rule checker groups constraints by graph schema and operators, types and scales, convolution geometry, pooling and merge shapes, bias encoding, and input/output metadata. It rejects incompatible exports before board loading. The upstream bias check models the original two-part encoding. The custom deployment kernel has its own parameter packing, which we test separately. A compatible graph is necessary but cannot establish functional equivalence by itself.
+
+\section{Hardware and Firmware Implementation}
+\begin{figure*}[!t]\centering\includegraphics[width=.95\textwidth]{system.pdf}
+\caption{Build, control and memory paths. The Cortex-A9 runs the comparison workload or observes accelerator timing in different experiments. The RV32 controller and four ZTA cores reside in programmable logic.}\label{system}
+\end{figure*}
+\subsection{Zynq integration}
+Figure~\ref{system} shows the port of ztachip revision \texttt{9105199} to the ZedBoard Rev.~F. The processing system (PS) initializes DDR3 and clocks. The programmable logic (PL) contains the RV32 controller without a floating-point unit, data movement logic and four processing cores. The original 128-bit internal path required adaptation to the 64-bit high-performance AXI port HP0. Setting the internal byte-width exponent to three gives eight bytes per beat and matches the external path.
+
+Vivado 2025.2 builds the block design, synthesizes and routes the logic, and emits the bitstream and hardware handoff. The PS supplies a 100 MHz reference for the design's 80 and 160 MHz domains. Vitis tools build the ARM programs and XSDB controls initialization over JTAG. The loader programs the PL, applies PS initialization and releases resets in sequence. A probe writes a known pair of words to DDR and checks the 64-bit signature observed through HP0 before restoring the old values. A separate vector test checks 512 increments and 512 guard bytes. These tests isolate addressing failures before convolution arithmetic is involved.
+
+\subsection{Memory layout and scheduling}
+The RV32 processor sees a window beginning at PS address \texttt{0x10000000}. Thus the model at \texttt{0x10100000} appears at local offset \texttt{0x00100000}. Firmware starts at offset \texttt{0x10000}. Preloading images at PS address \texttt{0x11000000} keeps the slow JTAG upload outside timed inference. The controller interleaves the three color planes and initializes the border. Two working buffers alternate between input and output roles, keeping each source intact until the dependent computation finishes.
+
+Each core handles 16 spatial positions. Four cores cover 64 positions, exactly one $8\times8$ feature plane in C6. The scheduler processes output channels in groups of eight. The last ten-channel layer requires one full group and two useful lanes in a second group. Padding carries zero weights for unused entries. The packing routine aligns kernel lengths to 32 elements and interleaves coefficients for neighboring channels. This layout reduces repeated address calculations in the inner loop.
+
+\subsection{Integer datapath}
+For the deployed weights $w$, the reference subtracts 128 to obtain signed coefficients. With the exported bias $b_j$ and the input representation of this model, the accumulator for output $j$ is
+\begin{equation}
+ a_j=b_j+\sum_k x_k(w_{jk}-128).
+\end{equation}
+The reference approximates the scale ratio $s_xs_w/s_y$ by $M/2^{31+e}$ for a layer-specific multiplier $M$ and shift $e$. Its output rule is
+\begin{equation}
+ q_j=\operatorname{clip}_{[0,255]}
+ \left(\left\lfloor\frac{a_jM+2^{30+e}}{2^{31+e}}\right\rfloor+z_y\right).
+\end{equation}
+For C1 the exported parameters give $M=1085817362$, $e=7$ and $z_y=0$. C7 uses $z_y=77$. Intermediate sums need more than eight bits. The tile kernel separates bias into high and low parts at bit 11 and stores the multiplier in three pieces. Both saturation bounds matter. During validation an upper-bound error allowed values above 255 to wrap, which changed downstream scores. Explicit clamping before byte storage corrected the discrepancy.
+
+\begin{table}[!t]\centering
+\caption{Algorithm 1. One inference with an integer reference check}\label{algo}
+\begin{tabular}{@{}rp{.86\columnwidth}@{}}\toprule
+1 & Check the model, initialize DDR and load packed layer parameters once per run.\\
+2 & For each image, begin timing and prepare the input buffer.\\
+3 & For each stage $l=1,\ldots,7$, record its start marker.\\
+4 & \quad If $l=7$, average each channel over 64 sites.\\
+5 & \quad For each tile and group of eight channels, transfer operands, accumulate and requantize.\\
+6 & \quad Wait for completion and exchange buffer roles.\\
+7 & Store ten score bytes and record completion.\\
+8 & Outside timing, compare all scores with the reference and the first maximum with the label.\\\bottomrule
+\end{tabular}
+\end{table}
+Algorithm~1 separates one-time preparation, recurring work and offline scoring. A ten-image diagnostic run also computes a 32-bit FNV-1a hash after each of the seven convolutions. All 70 hashes matched. Hashes localize errors cheaply, while the subsequent full test compares actual score bytes.
+

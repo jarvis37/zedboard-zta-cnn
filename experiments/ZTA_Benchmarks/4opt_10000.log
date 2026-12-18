@@ -1,0 +1,34 @@
+  1  Digilent Zed 210248B77C8C
+     2  arm_dap (idcode 4ba00477 irlen 4)
+     3  xc7z020 (idcode 23727093 irlen 6 fpga)
+  1  APU
+     2  ARM Cortex-A9 MPCore #0 (Suspended)
+     3  ARM Cortex-A9 MPCore #1 (Running)
+  4  xc7z020
+E000A048:   00000000
+
+E000A284:   00000003
+E000A288:   00000003
+
+E000A048:   00000000
+
+E000A284:   00000003
+E000A288:   00000003
+
+EMIO status 01
+1FFFF000:   12345678
+1FFFF004:   5A544143
+
+EMIO status 19
+PASS: HP0 read returned the expected 64-bit signature
+Loading subset.bin
+Waiting for completion without JTAG sampling
+EMIO status 7B
+FNV 06AA4A1F ECD04595
+106F0000:   00000000
+106F0004:   00002710
+106F0008:   00ABC123
+106F000C:   00000000
+106F0010:   00000001
+
+Complete 10000

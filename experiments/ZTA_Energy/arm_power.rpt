@@ -1,0 +1,250 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version     : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date             : Sun Dec 13 01:47:59 2026
+| Host             : DESKTOP-J8N0OGF running 64-bit major release  (build 9200)
+| Command          : report_power -verbose -file arm_power.rpt
+| Design           : ps_design_wrapper
+| Device           : xc7z020clg484-1
+| Design State     : routed
+| Grade            : commercial
+| Process          : typical
+| Characterization : Production
+-------------------------------------------------------------------------------------------------------------------------------------------------
+
+Power Report
+
+Table of Contents
+-----------------
+1. Summary
+1.1 On-Chip Components
+1.2 Power Supply Summary
+1.3 Confidence Level
+2. Settings
+2.1 Environment
+2.2 Clock Constraints
+3. Detailed Reports
+3.1 By Hierarchy
+3.2 By Resource Type
+3.2.1 Signals
+3.2.2 Slice Logic
+3.2.3 PS7
+3.2.3.1 Processor
+3.2.3.2 Memory Interface
+3.2.3.3 I/O Interfaces
+3.2.3.4 PLLs
+
+1. Summary
+----------
+
++--------------------------+--------------+
+| Total On-Chip Power (W)  | 1.681        |
+| Design Power Budget (W)  | Unspecified* |
+| Power Budget Margin (W)  | NA           |
+| Dynamic (W)              | 1.540        |
+| Device Static (W)        | 0.141        |
+| Effective TJA (C/W)      | 11.5         |
+| Max Ambient (C)          | 65.6         |
+| Junction Temperature (C) | 44.4         |
+| Confidence Level         | High         |
+| Setting File             | ---          |
+| Simulation Activity File | ---          |
+| Design Nets Matched      | NA           |
++--------------------------+--------------+
+* Specify Design Power Budget using, set_operating_conditions -design_power_budget <value in Watts>
+
+
+1.1 On-Chip Components
+----------------------
+
++--------------+-----------+----------+-----------+-----------------+
+| On-Chip      | Power (W) | Used     | Available | Utilization (%) |
++--------------+-----------+----------+-----------+-----------------+
+| Slice Logic  |     0.000 |      132 |       --- |             --- |
+|   Others     |     0.000 |      132 |       --- |             --- |
+| Signals      |     0.000 |        0 |       --- |             --- |
+| PS7          |     1.527 |        1 |       --- |             --- |
+| Static Power |     0.141 |          |           |                 |
+| Total        |     1.668 |          |           |                 |
++--------------+-----------+----------+-----------+-----------------+
+
+
+1.2 Power Supply Summary
+------------------------
+
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+| Vccint    |       1.000 |     0.028 |       0.013 |      0.015 |       NA    | Unspecified | NA         |
+| Vccaux    |       1.800 |     0.015 |       0.000 |      0.015 |       NA    | Unspecified | NA         |
+| Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco15    |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccbram   |       1.000 |     0.001 |       0.000 |      0.001 |       NA    | Unspecified | NA         |
+| MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| MGTVccaux |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
+| Vccpint   |       1.000 |     0.746 |       0.716 |      0.030 |       NA    | Unspecified | NA         |
+| Vccpaux   |       1.800 |     0.061 |       0.051 |      0.010 |       NA    | Unspecified | NA         |
+| Vccpll    |       1.800 |     0.017 |       0.014 |      0.003 |       NA    | Unspecified | NA         |
+| Vcco_ddr  |       1.500 |     0.459 |       0.457 |      0.002 |       NA    | Unspecified | NA         |
+| Vcco_mio0 |       3.300 |     0.003 |       0.002 |      0.001 |       NA    | Unspecified | NA         |
+| Vcco_mio1 |       1.800 |     0.003 |       0.002 |      0.001 |       NA    | Unspecified | NA         |
+| Vccadc    |       1.800 |     0.020 |       0.000 |      0.020 |       NA    | Unspecified | NA         |
++-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
+
+
+1.3 Confidence Level
+--------------------
+
++-----------------------------+------------+------------------------------------------------+--------+
+| User Input Data             | Confidence | Details                                        | Action |
++-----------------------------+------------+------------------------------------------------+--------+
+| Design implementation state | High       | Design is routed                               |        |
+| Clock nodes activity        | High       | User specified more than 95% of clocks         |        |
+| I/O nodes activity          | High       | User specified more than 95% of inputs         |        |
+| Internal nodes activity     | High       | User specified more than 25% of internal nodes |        |
+| Device models               | High       | Device models are Production                   |        |
+|                             |            |                                                |        |
+| Overall confidence level    | High       |                                                |        |
++-----------------------------+------------+------------------------------------------------+--------+
+
+
+2. Settings
+-----------
+
+2.1 Environment
+---------------
+
++-----------------------+------------------------+
+| Ambient Temp (C)      | 25.0                   |
+| ThetaJA (C/W)         | 11.5                   |
+| Airflow (LFM)         | 250                    |
+| Heat Sink             | none                   |
+| ThetaSA (C/W)         | 0.0                    |
+| Board Selection       | medium (10"x10")       |
+| # of Board Layers     | 8to11 (8 to 11 Layers) |
+| Board Temperature (C) | 25.0                   |
++-----------------------+------------------------+
+
+
+2.2 Clock Constraints
+---------------------
+
++-------+--------+-----------------+
+| Clock | Domain | Constraint (ns) |
++-------+--------+-----------------+
+
+
+3. Detailed Reports
+-------------------
+
+3.1 By Hierarchy
+----------------
+
++-------------------+-----------+
+| Name              | Power (W) |
++-------------------+-----------+
+| ps_design_wrapper |     1.527 |
+|   ps_design_i     |     1.527 |
+|     ps7           |     1.527 |
+|       inst        |     1.527 |
++-------------------+-----------+
+
+
+3.2 By Resource Type
+--------------------
+
+3.2.1 Signals
+-------------
+
++--------------------------------------------+-----------+---------------------+----------+----------+--------------+-------+------------+
+| Name                                       | Power (W) | Signal Rate (Mtr/s) | % High   | Fanout   | Slice Fanout | Clock | Logic Type |
++--------------------------------------------+-----------+---------------------+----------+----------+--------------+-------+------------+
+| ps_design_i/ps7/inst/buffered_DDR_Addr[0]  |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[10] |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[11] |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[12] |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[13] |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[14] |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[1]  |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[2]  |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[3]  |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
+| ps_design_i/ps7/inst/buffered_DDR_Addr[4]  |    <0.001 |            12500.00 |    50.00 |        0 |            0 | Dummy | N/A        |
++--------------------------------------------+-----------+---------------------+----------+----------+--------------+-------+------------+
+
+
+3.2.2 Slice Logic
+-----------------
+
++--------------------------------------+-----------+-------+-------------+------------+---------------------+----------+
+| Name                                 | Power (W) | Type  | Clock (MHz) | Clock Name | Signal Rate (Mtr/s) | % High   |
++--------------------------------------+-----------+-------+-------------+------------+---------------------+----------+
+| ps_design_i/ps7/inst/DDR_CAS_n_BIBUF |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_CKE_BIBUF   |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_CS_n_BIBUF  |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_Clk_BIBUF   |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_Clk_n_BIBUF |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_DRSTB_BIBUF |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_ODT_BIBUF   |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_RAS_n_BIBUF |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_VRN_BIBUF   |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
+| ps_design_i/ps7/inst/DDR_VRP_BIBUF   |     0.000 | IOPAD |         N/A | Async      |            12500.00 |     0.00 |
++--------------------------------------+-----------+-------+-------------+------------+---------------------+----------+
+
+
+3.2.3 PS7
+---------
+
+3.2.3.1 Processor
+-----------------
+
++----------------------------+-----------+-----------+----------+-------------+----------+----------------------+
+| Name                       | Power (W) | Processor | A9 Cores | Clock (MHz) | Load (%) | Vccint   Power   (W) |
++----------------------------+-----------+-----------+----------+-------------+----------+----------------------+
+| ps_design_i/ps7/inst/PS7_i |     0.277 | system    |        2 |      666.67 |    50.00 |                0.277 |
++----------------------------+-----------+-----------+----------+-------------+----------+----------------------+
+
+
+3.2.3.2 Memory Interface
+------------------------
+
++----------------------------+-----------+------------------+-------------+------------+-------------+-----------+------------+-----------------------+-----------------------+-------------------------------+--------------------------------+
+| Name                       | Power (W) | Memory Interface | Memory Type | Data Width | Clock (MHz) | Read Rate | Write Rate | Vccpint   Power   (W) | Vccpaux   Power   (W) | On-Chip  Vcco_ddr  Power  (W) | Off-Chip  Vcco_ddr  Power  (W) |
++----------------------------+-----------+------------------+-------------+------------+-------------+-----------+------------+-----------------------+-----------------------+-------------------------------+--------------------------------+
+| ps_design_i/ps7/inst/PS7_i |     0.889 | code             | DDR3        |         32 |      533.33 |      0.50 |       0.50 |                 0.113 |                 0.090 |                         0.685 |                          0.000 |
++----------------------------+-----------+------------------+-------------+------------+-------------+-----------+------------+-----------------------+-----------------------+-------------------------------+--------------------------------+
+
+
+3.2.3.3 I/O Interfaces
+----------------------
+
++----------------------------+-----------+----------------+--------------+----------+-------------+------------+-----------------------+-----------------------+-------------------------+-------------------------+
+| Name                       | Power (W) | I/O Interfaces | I/O Standard | I/O Bank | Clock (MHz) | Usage Rate | Vccpint   Power   (W) | Vccpaux   Power   (W) | Vcco_mio0   Power   (W) | Vcco_mio1   Power   (W) |
++----------------------------+-----------+----------------+--------------+----------+-------------+------------+-----------------------+-----------------------+-------------------------+-------------------------+
+| ps_design_i/ps7/inst/PS7_i |     0.006 | QSPI           | LVCMOS 3.3V  | Vcco_p0  |      200.00 |       0.50 |                <0.001 |                <0.001 |                   0.005 |                   0.000 |
+| ps_design_i/ps7/inst/PS7_i |     0.005 | GigE           | LVCMOS 1.8V  | Vcco_p1  |      125.00 |       0.50 |                <0.001 |                <0.001 |                   0.000 |                   0.004 |
+| ps_design_i/ps7/inst/PS7_i |     0.002 | USB            | LVCMOS 1.8V  | Vcco_p1  |       60.00 |       0.50 |                <0.001 |                <0.001 |                   0.000 |                   0.002 |
+| ps_design_i/ps7/inst/PS7_i |     0.001 | SD             | LVCMOS 1.8V  | Vcco_p1  |       50.00 |       0.50 |                <0.001 |                <0.001 |                   0.000 |                  <0.001 |
+| ps_design_i/ps7/inst/PS7_i |    <0.001 | UART           | LVCMOS 1.8V  | Vcco_p1  |       50.00 |       0.50 |                <0.001 |                <0.001 |                   0.000 |                  <0.001 |
+| ps_design_i/ps7/inst/PS7_i |    <0.001 | GPIO Bank 0    | LVCMOS 3.3V  | Vcco_p0  |        1.00 |       0.50 |                <0.001 |                <0.001 |                  <0.001 |                   0.000 |
+| ps_design_i/ps7/inst/PS7_i |    <0.001 | GPIO Bank 1    | LVCMOS 1.8V  | Vcco_p1  |        1.00 |       0.50 |                 0.000 |                <0.001 |                   0.000 |                  <0.001 |
++----------------------------+-----------+----------------+--------------+----------+-------------+------------+-----------------------+-----------------------+-------------------------+-------------------------+
+
+
+3.2.3.4 PLLs
+------------
+
++----------------------------+-----------+-----------+----------------+-----------------------+----------------------+
+| Name                       | Power (W) | PLLs      | VCO Freq (MHz) | Vccpint   Power   (W) | Vccpll   Power   (W) |
++----------------------------+-----------+-----------+----------------+-----------------------+----------------------+
+| ps_design_i/ps7/inst/PS7_i |     0.206 | Processor |        1333.33 |                 0.197 |                0.009 |
+| ps_design_i/ps7/inst/PS7_i |     0.115 | Memory    |        1066.67 |                 0.107 |                0.008 |
+| ps_design_i/ps7/inst/PS7_i |     0.029 | I/O       |        1000.00 |                 0.021 |                0.008 |
++----------------------------+-----------+-----------+----------------+-----------------------+----------------------+
+
+

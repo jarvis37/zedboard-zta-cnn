@@ -1,0 +1,38 @@
+{
+  "ARM": {
+    "power_W": 1.681,
+    "static_W": 0.141,
+    "dynamic_W": 1.54,
+    "ms_per_image": 43.9693,
+    "images_per_s": 22.743141237181398,
+    "estimated_mJ": 73.91239329999999,
+    "estimated_images_per_J": 13.529530777621297
+  },
+  "ZTA": {
+    "power_W": 3.245,
+    "static_W": 0.219,
+    "dynamic_W": 3.026,
+    "ms_per_image": 27.9644,
+    "images_per_s": 35.7597516842843,
+    "estimated_mJ": 90.744478,
+    "estimated_images_per_J": 11.019954294078367
+  },
+  "unconstrained_ZTA": {
+    "power_W": 2.975,
+    "static_W": 0.204,
+    "dynamic_W": 2.771,
+    "ms_per_image": 27.9644,
+    "images_per_s": 35.7597516842843,
+    "estimated_mJ": 83.19409,
+    "estimated_images_per_J": 12.02008459975943
+  },
+  "energy_source": "Vivado vectorless, on-chip only, not a physical measurement",
+  "ZTA_energy_ratio": 1.2277302080001786,
+  "break_even_ZTA_W": 2.6430888307991585,
+  "stage_total_ms": [
+    39.42617806328693,
+    27.963684182368013
+  ],
+  "images": 10000,
+  "matched_scores_per_run": 100000
+}

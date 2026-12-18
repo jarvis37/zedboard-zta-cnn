@@ -1,0 +1,15 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZedBoard energy per image</title>
+<style>body{font:17px/1.55 system-ui;color:#122c46;background:#eef3f6;margin:auto;max-width:880px;padding:4vw}h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.04em}small{font-weight:700;color:#006e62;letter-spacing:.08em}section{background:white;border-radius:14px;padding:22px;margin:20px 0}table{width:100%;text-align:right;border-collapse:collapse}th,td{padding:10px 2px;border-bottom:1px solid #dce4ea;font-variant-numeric:tabular-nums}th:first-child{text-align:left}input{font:inherit;width:6em;text-align:right;padding:6px;border:1px solid #a2b6c5;border-radius:6px}button{padding:10px;background:#122c46;color:white;border:0;border-radius:6px;cursor:pointer}#message{font-weight:700;color:#007369}a{color:#00695f} @media(max-width:510px){section{padding:9px}body{font-size:14px}input{width:4.8em}}</style>
+<small>ZEDBOARD &nbsp; / &nbsp; CIFAR-10</small><h1>How much energy does one image take?</h1>
+<p>The defaults combine Vivado on-chip estimates with the measured full-run averages. Enter average active watts from a meter for both designs to compare board energy at the same measurement point.</p>
+<section><table><tr><th>Metric</th><th>ARM NEON</th><th>ZTA</th></tr>
+<tr><th>Power (W)</th><td><input type="number" aria-label="ARM watts" step="any" min="0" id="pa" value="1.681"></td><td><input aria-label="ZTA watts" type="number" step="any" min="0" id="pz" value="3.245"></td></tr>
+<tr><th>Time (ms/image)</th><td><input type="number" aria-label="ARM milliseconds" step="any" min="0" id="ta" value="43.9693"></td><td><input type="number" aria-label="ZTA milliseconds" step="any" min="0" id="tz" value="27.9644"></td></tr>
+<tr><th>mJ/image</th><td id="ea"></td><td id="ez"></td></tr>
+<tr><th>Images/J</th><td id="fa"></td><td id="fz"></td></tr>
+<tr><th>J per 10,000</th><td id="ba"></td><td id="bz"></td></tr></table>
+<p id="message" aria-live="polite"></p><button id="reset">Restore Vivado scenario</button></section>
+<p>Energy in millijoules equals watts multiplied by milliseconds. Compare like with like. A board measurement includes external DDR and regulator losses. An on-chip estimate excludes them. For incremental energy, enter active minus idle power for each setup.</p>
+<a href="analysis.pdf">Open report</a> &nbsp; <a href="layers.csv">Layer timings</a>
+<script>const el=id=>document.getElementById(id),inputs=[...document.querySelectorAll('input')];function update(){const [a,b,x,y]=inputs.map(e=>e.valueAsNumber),p=a*x,q=b*y,ok=[a,b,x,y].every(v=>Number.isFinite(v)&&v>0);Object.entries({ea:p,ez:q,fa:1000/p,fz:1000/q,ba:10*p,bz:10*q}).forEach(([k,v])=>el(k).textContent=ok?v.toFixed(2):'—');el('message').textContent=ok?'ZTA uses '+Math.abs(100*(q/p-1)).toFixed(1)+'% '+(q>=p?'more':'less')+' energy per image. ZTA breaks even at '+(p/y).toFixed(3)+' W.':'Enter positive values in all fields.'}inputs.forEach(e=>e.oninput=update);el('reset').onclick=()=>{inputs.forEach(e=>e.value=e.defaultValue);update()};update()</script></html>

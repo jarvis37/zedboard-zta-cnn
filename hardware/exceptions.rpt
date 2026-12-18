@@ -1,0 +1,34 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.2 (win64) Build 6299465 Fri Nov 14 19:35:11 GMT 2025
+| Date         : Sat Dec 12 19:11:02 2026
+| Host         : DESKTOP-J8N0OGF running 64-bit major release  (build 9200)
+| Command      : report_exceptions -file exceptions.rpt
+| Design       : zed_zta
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Exceptions Report
+
+Position  From                                   Through                                                         To                                     Setup           Hold            Status           
+--------  -------------------------------------  --------------------------------------------------------------  -------------------------------------  --------------  --------------  -----------------
+3         *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+5         *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+6         *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+7         *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+8         *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+10        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+11        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+12        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+13        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+14        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+15        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+16        *                                      *                                                               [get_cells {syncstages_ff_reg[0][*]}]  false           false           
+18        *                                      [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                      false           false           
+19        *                                      [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                      false           false           
+20        *                                      [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                      false           false           
+24        [get_clocks dbg_tck]                   *                                                               [get_clocks clk_out1_fabric_clocks_0]  max_dpo=6.25    -               
+25        [get_clocks clk_out1_fabric_clocks_0]  *                                                               [get_clocks dbg_tck]                   max_dpo=6.25    -               
+

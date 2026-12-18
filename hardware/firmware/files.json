@@ -1,0 +1,86 @@
+{
+  "cifar10_zta.tflite": [
+    297552,
+    "0x3d524fb6"
+  ],
+  "cifar10_input_0.bmp": [
+    3126,
+    "0xa41a2780"
+  ],
+  "cifar10_input_1.bmp": [
+    3126,
+    "0x95ac362c"
+  ],
+  "cifar10_input_2.bmp": [
+    3126,
+    "0x930ada2f"
+  ],
+  "cifar10_input_3.bmp": [
+    3126,
+    "0x46e43e0d"
+  ],
+  "cifar10_input_4.bmp": [
+    3126,
+    "0x460c71f2"
+  ],
+  "cifar10_input_5.bmp": [
+    3126,
+    "0xf9629885"
+  ],
+  "cifar10_input_6.bmp": [
+    3126,
+    "0xa68de27"
+  ],
+  "cifar10_input_7.bmp": [
+    3126,
+    "0xe072a97f"
+  ],
+  "cifar10_input_8.bmp": [
+    3126,
+    "0x2b9558ec"
+  ],
+  "cifar10_input_9.bmp": [
+    3126,
+    "0x18c79b17"
+  ],
+  "cifar10_expected_0.bin": [
+    10,
+    "0x5a08c381"
+  ],
+  "cifar10_expected_1.bin": [
+    10,
+    "0xf12fe139"
+  ],
+  "cifar10_expected_2.bin": [
+    10,
+    "0x98e659cd"
+  ],
+  "cifar10_expected_3.bin": [
+    10,
+    "0x8942a6c3"
+  ],
+  "cifar10_expected_4.bin": [
+    10,
+    "0xf5cfa6fe"
+  ],
+  "cifar10_expected_5.bin": [
+    10,
+    "0xd4fe18b0"
+  ],
+  "cifar10_expected_6.bin": [
+    10,
+    "0x77c2e8c6"
+  ],
+  "cifar10_expected_7.bin": [
+    10,
+    "0xb4d81d32"
+  ],
+  "cifar10_expected_8.bin": [
+    10,
+    "0xa9225504"
+  ],
+  "cifar10_expected_9.bin": [
+    10,
+    "0x61314d27"
+  ]
+}

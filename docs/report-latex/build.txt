@@ -1,0 +1,26 @@
+note: Running TeX ...
+warning: design:27: Underfull \hbox (badness 2790) in paragraph at lines 27--27
+warning: design:29: Underfull \hbox (badness 10000) in paragraph at lines 29--29
+warning: results:90: Underfull \vbox (badness 1024) has occurred while \output is active
+warning: results:163: Underfull \hbox (badness 2173) in paragraph at lines 162--163
+note: downloading cmbx9.tfm
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 3312) in paragraph at lines 39--40
+warning: references:10: Underfull \hbox (badness 2837) in paragraph at lines 9--10
+note: Rerunning TeX because "main.out" changed ...
+warning: design:27: Underfull \hbox (badness 2790) in paragraph at lines 27--27
+warning: design:29: Underfull \hbox (badness 10000) in paragraph at lines 29--29
+warning: results:90: Underfull \vbox (badness 1024) has occurred while \output is active
+warning: results:163: Underfull \hbox (badness 2173) in paragraph at lines 162--163
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 10000) in paragraph at lines 39--40
+warning: audit:40: Underfull \hbox (badness 3312) in paragraph at lines 39--40
+warning: references:10: Underfull \hbox (badness 2837) in paragraph at lines 9--10
+note: Running xdvipdfmx ...
+warning: warnings were issued by the TeX engine; use --print and/or --keep-logs for details.
+note: Writing `main.pdf` (306.0380859375 KiB)
+note: Writing `main.log` (15.6337890625 KiB)
+note: Skipped writing 2 intermediate files (use --keep-intermediates to keep them)

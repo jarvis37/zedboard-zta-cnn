@@ -1,0 +1,170 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Sun Dec 13 02:05:47 2026
+# Process ID         : 19308
+# Current directory  : S:/FPGA_Projects/ZTA_Energy
+# Command line       : vivado.exe -mode batch -source active.tcl -log active.log
+# Log file           : S:/FPGA_Projects/ZTA_Energy/active.log
+# Journal file       : S:/FPGA_Projects/ZTA_Energy\vivado.jou
+# Running On         : DESKTOP-J8N0OGF
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-13620H
+# CPU Frequency      : 2918 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 16
+# Host memory        : 16857 MB
+# Swap memory        : 7028 MB
+# Total Virtual      : 23886 MB
+# Available Virtual  : 4203 MB
+#-----------------------------------------------------------
+source active.tcl
+# open_checkpoint final.dcp
+Command: open_checkpoint final.dcp
+
+Starting open_checkpoint Task
+
+Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.052 . Memory (MB): peak = 313.289 ; gain = 0.262
+INFO: [Device 21-403] Loading part xc7z020clg484-1
+Netlist sorting complete. Time (s): cpu = 00:00:02 ; elapsed = 00:00:01 . Memory (MB): peak = 916.367 ; gain = 0.000
+INFO: [Netlist 29-17] Analyzing 4391 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-479] Netlist was created with Vivado 2025.2
+INFO: [Project 1-570] Preparing netlist for logic optimization
+Read ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.245 . Memory (MB): peak = 1090.777 ; gain = 23.914
+INFO: [Timing 38-478] Restoring timing data from binary archive.
+INFO: [Timing 38-479] Binary timing data restore complete.
+INFO: [Project 1-856] Restoring constraints from binary archive.
+INFO: [Project 1-853] Binary constraint restore complete.
+INFO: [Designutils 20-5722] Start Reading Physical Databases.
+Reading placement.
+Read Netlist Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.093 . Memory (MB): peak = 1789.207 ; gain = 0.000
+Reading placer database...
+Read Device Cache: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.023 . Memory (MB): peak = 1789.207 ; gain = 0.000
+Read PlaceDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1789.207 ; gain = 0.000
+Read placeStorage: Time (s): cpu = 00:00:02 ; elapsed = 00:00:02 . Memory (MB): peak = 1808.559 ; gain = 19.352
+Read PulsedLatchDB: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 1808.559 ; gain = 0.000
+Reading routing.
+Read RouteStorage: Time (s): cpu = 00:00:02 ; elapsed = 00:00:00.959 . Memory (MB): peak = 1861.383 ; gain = 52.824
+Read Physdb Files: Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 1861.383 ; gain = 72.176
+Restored from archive | CPU: 5.000000 secs | Memory: 0.000000 MB |
+Finished XDEF File Restore: Time (s): cpu = 00:00:04 ; elapsed = 00:00:03 . Memory (MB): peak = 1861.383 ; gain = 72.176
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.030 . Memory (MB): peak = 1947.883 ; gain = 0.000
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 116 instances were transformed.
+  RAM32M => RAM32M (RAMD32(x6), RAMS32(x2)): 104 instances
+  RAM32X1D => RAM32X1D (RAMD32(x2)): 12 instances
+
+INFO: [Project 1-604] Checkpoint was created with Vivado v2025.2 (64-bit) build 6299465
+open_checkpoint: Time (s): cpu = 00:00:38 ; elapsed = 00:00:36 . Memory (MB): peak = 1953.859 ; gain = 1649.359
+# foreach {sig level} {run 1 ready_n 1 probe 0 zta_i/cpu_inst/resetCtrl_systemReset 0} {
+#  set net [get_nets -quiet $sig]
+#  if {[llength $net]==1} {
+#  puts "CONSTRAIN $sig $level"
+#  set_switching_activity -static_probability $level -toggle_rate 0 $net
+#  }
+# }
+CONSTRAIN run 1
+CONSTRAIN ready_n 1
+CONSTRAIN probe 0
+CONSTRAIN zta_i/cpu_inst/resetCtrl_systemReset 0
+# set buf [get_nets -hier -filter {NAME =~ *run_reg_BUFG}]
+# foreach n $buf {puts "BUFFER $n [get_pins -of_objects $n -filter {DIRECTION == OUT}]"}
+BUFFER zta_i/ztachip_inst/core_i/GEN_CELL[0].cell_i/GEN_REG[0].GEN1.pcore_i/register_bank_i/register_file_i/run_reg_BUFG zta_i/ztachip_inst/core_i/GEN_CELL[0].cell_i/GEN_REG[0].GEN1.pcore_i/register_bank_i/register_file_i/run_reg_BUFG_inst/O zta_i/ztachip_inst/core_i/GEN_CELL[0].cell_i/GEN_REG[0].GEN1.pcore_i/register_bank_i/register_file_i/run_reg
+# report_power -verbose -file active_power.rpt
+Command: report_power -verbose -file active_power.rpt
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.177686.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.177686.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+0 Infos, 37 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:58 ; elapsed = 00:00:35 . Memory (MB): peak = 2385.133 ; gain = 344.758
+# report_power -advisory -file active_advisory.rpt
+Command: report_power -advisory -file active_advisory.rpt
+Running Vector-less Activity Propagation...
+
+Finished Running Vector-less Activity Propagation
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.177686.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.177686.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Designutils 20-253] Can not set toggle rate to greater than 1.0. Setting it to the default value of 1.250000.
+WARNING: [Power 33-332] Found switching activity that implies high-fanout reset nets being asserted for excessive periods of time which may result in inaccurate power analysis.
+Resolution: To review and fix problems, please run Power Constraints Advisor in the GUI from Tools > Power Constraints Advisor or run report_power with the -advisory option to generate a text report.
+0 Infos, 37 Warnings, 0 Critical Warnings and 0 Errors encountered.
+report_power completed successfully
+report_power: Time (s): cpu = 00:00:17 ; elapsed = 00:00:14 . Memory (MB): peak = 2437.191 ; gain = 52.059
+# exit
+INFO: [Common 17-206] Exiting Vivado at Sun Dec 13 02:07:19 2026...

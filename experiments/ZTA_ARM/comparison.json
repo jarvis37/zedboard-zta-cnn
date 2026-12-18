@@ -1,0 +1,39 @@
+{
+  "sha256": {
+    "model.bin": "e140980e6a5cb9653f99065fc69c0c2c83f052ab21fc836618c1c4a3ad539cce",
+    "pixels.bin": "177777c33ba79825320efa646ad04a94bdc3c80e4ebe3bd21724f8cdfd4b9d56",
+    "labels.bin": "cec8a24a1e92aa2ecaa0bbd3dbfa86bf6cd8759fbd209a832824c8cf0afca9d5",
+    "ps7_init.tcl": "201e974807d65371f57914804803fbeff5f7cf964d129d42e576945e205bdce5",
+    "reference.bin": "e4fd967f78181f3e5646678b305591d5186b875fe0e4b41af2bd0b8376a38d6b"
+  },
+  "arm": {
+    "elapsed_ms": 439693,
+    "ms_per_image": 43.9693,
+    "images_per_second": 22.743141237181398,
+    "correct": 8831,
+    "top1_percent": 88.31,
+    "top5_percent": 99.47,
+    "mismatches_vs_host": 0
+  },
+  "zta": {
+    "elapsed_ms": 279644,
+    "ms_per_image": 27.9644,
+    "images_per_second": 35.7597516842843,
+    "correct": 8831,
+    "top1_percent": 88.31,
+    "top5_percent": 99.47,
+    "mismatches_vs_host": 0
+  },
+  "score_differences": 0,
+  "class_differences": 0,
+  "zta_speedup": 1.5723312497318018,
+  "arm_mean_layer_cycles": [
+    1109804.1396,
+    5407933.1563,
+    2792284.6932,
+    6203612.5826,
+    3185069.0859,
+    7522484.266,
+    13651.1871
+  ]
+}

@@ -1,0 +1,27 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[journal,a4paper]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,hyperref}
+\hypersetup{hidelinks,pdfauthor={Ayush Singh, Swastik Yadav, Shivam Tiwari},pdftitle={FPGA-Based AI Accelerator for Real-Time Image Classification}}
+\newcommand{\project}{FPGA-Based AI Accelerator for Real-Time Image Classification: A Hardware-Aware CNN Co-Designed for the Open-Source ztachip Accelerator}
+\newcommand{\dept}{Department of Electronics and Communication Engineering}
+\newcommand{\inst}{Dr. Shyama Prasad Mukherjee International Institute of Information Technology, Naya Raipur}
+\newcommand{\team}{Ayush Singh (241010215), Swastik Yadav (241010274) and Shivam Tiwari (241010267)}
+\newcommand{\mentor}{Dr. Abhishek Sharma}
+\newcommand{\sig}{\rule{44mm}{0.4pt}}
+\newcommand{\paneltitle}[1]{\begin{center}\Large\bfseries #1\end{center}\vspace{9mm}}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\ifdefined\PaperOnly\else\input{front}\fi
+\pagestyle{headings}
+\markboth{IIIT Naya Raipur, Minor Project Final Report, December 2026}{Singh, Yadav and Tiwari, FPGA-Based AI Accelerator}
+\title{\project}
+\author{Ayush Singh (241010215), Swastik Yadav (241010274), and Shivam Tiwari (241010267)\\[3pt]
+\small \dept\\
+Dr. S. P. Mukherjee IIIT Naya Raipur, Naya Raipur, India\\
+Faculty Mentor and Supervisor: \mentor}
+\maketitle
+\input{design}
+\input{results}
+\input{references}
+\end{document}
+

@@ -1,0 +1,34 @@
+ZedBoard benchmark kit | 13 December 2026
+
+Open Report.html in a browser. No network is needed. The raw data and scripts are included so that timing, score checks and energy assumptions can be audited. Work on a copy if repeating the tests. Rerunning a configuration overwrites that configuration's outputs. Do not run multiple board applications at once.
+
+OFFLINE
+Run python analyze.py in the extracted directory with NumPy installed. This checks all score bytes, recomputes unsigned counter differences and writes the report and CSV tables. samples.csv uses milliseconds for all stage times. summary.csv includes mean, median, 95th percentile and maximum over images in one run. A percentile is not a confidence interval across independent runs. Rounding in the earlier per_image.csv is below 1 ns per entry. hostcheck.py regenerates the reference from pixels.bin and model.bin. Verification uses all ten uint8 outputs per image. The model is fixed. No training or tuning of weights used these test data.
+
+BOARD RUNS
+Use the existing laptop toolchain and the idle XC7Z020 on J17, powered in JTAG mode. A run resets PS and fabric and overwrites volatile DDR and PL. It does not touch SD or flash. The serial check is specific to the lab board. Leave power on until completion. From this directory run one command at a time.
+
+python bench.py 1 1000
+python bench.py 2 1000
+python bench.py 4 1000
+python bench.py 4opt 1000
+python bench.py 4opt 10000
+python bench.py 4pool 1000
+python bench.py 4pool 10000
+
+The generator changes the number of cores targeted by tile transfers and execute commands, with 16 pixels per core. Every active-core test uses the same routed four-core bitstream and initialization. bench.py invokes Vitis GCC and XSDB using S drive paths. It checks the PL and model hashes. The RISC-V firmware writes ten sequence markers per image. The ARM observer uses a 32-bit cycle counter. XSDB waits with a conservative delay, allowing completed images to remain in DDR before reading. This wait and the image upload are outside the reported latency. Timeouts and missing markers are errors. Each run produces raw scores, ticks and a debugger log. 4opt uses four-pixel input reads and packed pool accumulation. 4pool restores the input loop, pools 16 channels at a time and skips invalidations when the RISC-V does not consume the result. The two-core firmware binary in this package was regenerated from the same generator after the test.
+
+PHYSICAL AREA
+physical1 and physical2 contain separate RTL copies. Both NUM_PCORE in HW/src/config.vhd and pid_max_c in HW/src/ztachip_pkg.vhd must equal the desired group size to prevent out-of-bounds core slices. To rebuild from a clean directory with Vivado 2025.2, change into the physical variant directory and run vivado -mode batch -source synth.tcl. The saved successful runs reopened the corresponding block design project after fixing pid_max_c. The physical variants are synthesis experiments only. No hardware speed, usable clock, functional equivalence or power is inferred from their resource counts. physical4 reports come from the same Bus64 build as zed_zta.bit.
+
+ENERGY MEASUREMENT
+Vivado estimates depend on switching assumptions. The ARM estimate is a PS-only scenario. The ZTA estimate uses the routed Zynq design with accelerator enabled. Neither is a measured board power reading. Do not allocate these averages to individual layers as measured values.
+For physical data, use a calibrated DC power logger at the same supply boundary on both configurations. Match peripherals, supply, warmup and measurement intervals. Export only samples spanning a known number of consecutive inferences including endpoints. Exclude model upload, debugging and post-run idle waits. Record a separate idle trace on each configuration. Repeat trials with alternating order and record instrument uncertainty.
+CSV header must be seconds,volts,amps in SI units in increasing time order. Run python meter.py trace.csv 10000 with the actual frame count. Optional --idle accepts measured idle watts. It integrates sample power using trapezoids and reports gross energy and optional incremental energy. Synthetic integration was checked with a known 22.5 J trace. No physical trace was supplied.
+
+STREAMING
+pipeline/Launch.cmd opens a separate version of the webcam demo. Click Start camera to program the board and run a known-image test. Stop camera ends the session. Use bright light. A centered crop is resized to 32 x 32 RGB. Scores are raw output bytes. The GUI pairs each score with the corresponding earlier frame and drains the final result on stop. No recording or upload. Pipeline transfer and inference overlap can improve throughput even if the individual response takes longer. Use python pipeline/replay.py to benchmark sequential versus overlapping JTAG transfers with the camera off. Startup and self-test are excluded. The prerecorded test measures the transport and inference path only. It cannot predict live GUI FPS.
+
+TEMPERATURE
+With the camera and benchmark sessions closed, use Vivado batch mode with read_temp.tcl to query the board system monitor. It does not configure the FPGA. Readings after a workload are snapshots. They do not guarantee overnight operation or capture the whole board's temperatures.
+

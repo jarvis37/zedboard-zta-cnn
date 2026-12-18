@@ -1,0 +1,30 @@
+[
+  {
+    "pipelined": false,
+    "images": 200,
+    "seconds": 10.332059400039725,
+    "fps": 19.357225143249856,
+    "errors": 0
+  },
+  {
+    "pipelined": true,
+    "images": 200,
+    "seconds": 7.173803999903612,
+    "fps": 27.87921164317944,
+    "errors": 0
+  },
+  {
+    "pipelined": true,
+    "images": 200,
+    "seconds": 7.301593100070022,
+    "fps": 27.391282595312248,
+    "errors": 0
+  },
+  {
+    "pipelined": false,
+    "images": 200,
+    "seconds": 12.278458300046623,
+    "fps": 16.28868992447045,
+    "errors": 0
+  }
+]

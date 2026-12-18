@@ -1,0 +1,41 @@
+\section{Tracing a Prediction to the Hardware}
+\begin{figure}[!t]\centering\small
+\setlength{\fboxsep}{4pt}
+\fbox{\parbox{.87\columnwidth}{\centering Freeze the model, image order and class codes}}\\
+$\downarrow$\\
+\fbox{\parbox{.87\columnwidth}{\centering Program the fabric and check the HP0 signature}}\\
+$\downarrow$\\
+\fbox{\parbox{.87\columnwidth}{\centering Compare seven layer hashes on ten known images}}\\
+$\downarrow$\\
+\fbox{\parbox{.87\columnwidth}{\centering Run the full test and save scores and counters}}\\
+$\swarrow$\hspace{30mm}$\searrow$\\
+\fbox{\parbox{.40\columnwidth}{\centering Compare all bytes\\with the reference}}\hfill
+\fbox{\parbox{.40\columnwidth}{\centering Compare predictions\\with true labels}}
+\caption{Validation sequence. A failed memory test halts execution. A layer mismatch triggers intermediate inspection before full-set timing. The final two checks use different targets.}\label{flow}
+\end{figure}
+Figure~\ref{flow} separates runtime evidence from recorded evidence. In the single-image validation program, the saved mode reads an existing score file. The live JTAG mode resets and programs the device, transfers the selected input, waits for completion and reads a fresh result. A valid demonstration should identify which path produced each vector. The debugger script and firmware together show the request, completion and score writes.
+
+\begin{table}[!t]\centering
+\caption{Two reproducible examples from the tuned score file. Indices are zero-based and both ground-truth labels are cat.}\label{trace}
+\begin{tabular}{@{}lrr@{}}\toprule
+Output channel & Image 0 & Image 61\\\midrule
+Airplane &93&65\\
+Automobile &75&76\\
+Bird &70&52\\
+Cat &\textbf{185}&105\\
+Deer &37&43\\
+Dog &77&\textbf{165}\\
+Frog &98&55\\
+Horse &46&73\\
+Ship &69&61\\
+Truck &44&68\\\midrule
+Predicted class & Cat & Dog\\
+All reference bytes match & Yes & Yes\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{trace} illustrates why reproducibility and recognition require separate checks. For image 0, cat leads frog by 87 code units. For image 61, dog leads cat by 60. Both reproduce the reference, even though the second decision is incorrect. Across the full run, 53 images share a maximum between two or more channels. Choosing the first maximum consistently is therefore necessary for reproducible top-1 comparisons.
+
+\section{Experimental Records}
+The archive separates the processor program from the observer. The optimized CPU arithmetic is in \texttt{ZTA\_ARM/arm.c}. The observer in \texttt{ZTA\_Benchmarks/arm.c} records cycle counts while firmware schedules accelerator work. Mixing these sources would give an incorrect account of the CPU baseline.
+
+The four-core tuned score file contains 100,000 unsigned bytes in image-major order. Image $i$ occupies offsets $10i$ through $10i+9$. The corresponding counter file holds ten little-endian 32-bit entries per image. A truncated file or a missing marker invalidates timing for that image. The class labels remain in a separate array, allowing independent recomputation of the confusion matrix without rerunning hardware.

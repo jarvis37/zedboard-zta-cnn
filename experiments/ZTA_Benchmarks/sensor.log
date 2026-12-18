@@ -1,0 +1,135 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Sun Dec 13 06:10:50 2026
+# Process ID         : 9328
+# Current directory  : S:/FPGA_Projects/ZTA_Scale
+# Command line       : vivado.exe -mode batch -source read_temp.tcl -log sensor.log
+# Log file           : S:/FPGA_Projects/ZTA_Scale/sensor.log
+# Journal file       : S:/FPGA_Projects/ZTA_Scale\vivado.jou
+# Running On         : DESKTOP-J8N0OGF
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : 13th Gen Intel(R) Core(TM) i7-13620H
+# CPU Frequency      : 2918 MHz
+# CPU Physical cores : 10
+# CPU Logical cores  : 16
+# Host memory        : 16857 MB
+# Swap memory        : 7831 MB
+# Total Virtual      : 24689 MB
+# Available Virtual  : 4377 MB
+#-----------------------------------------------------------
+source read_temp.tcl
+# open_hw_manager
+open_hw_manager: Time (s): cpu = 00:00:10 ; elapsed = 00:00:10 . Memory (MB): peak = 529.727 ; gain = 222.012
+# connect_hw_server -url localhost:3121
+INFO: [Labtools 27-2285] Connecting to hw_server url TCP:localhost:3121
+INFO: [Labtools 27-2222] Launching hw_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+****** Xilinx hw_server v2025.2
+  **** Build date : Oct 28 2025 at 10:03:13
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+
+
+INFO: [Labtools 27-3415] Connecting to cs_server url TCP:localhost:0
+INFO: [Labtools 27-3417] Launching cs_server...
+INFO: [Labtools 27-2221] Launch Output:
+
+
+******** Xilinx cs_server v2025.2.0
+  ****** Build date   : Nov 14 2025-04:46:52
+    **** Build number : 2025.2.1763075812
+      ** Copyright 2017-2022 Xilinx, Inc. All Rights Reserved.
+      ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+
+
+connect_hw_server: Time (s): cpu = 00:00:00 ; elapsed = 00:00:08 . Memory (MB): peak = 533.730 ; gain = 4.004
+# set cables [get_hw_targets -quiet *210248B77C8C*]
+# if {[llength $cables]!=1} {error "Check ZedBoard cable"}
+# current_hw_target [lindex $cables 0]
+# open_hw_target
+INFO: [Labtoolstcl 44-466] Opening hw_target localhost:3121/xilinx_tcf/Digilent/210248B77C8C
+# set dev [get_hw_devices -quiet xc7z020*]
+# if {[llength $dev]!=1} {error "Check device"}
+# current_hw_device $dev
+# refresh_hw_device -update_hw_probes false $dev
+INFO: [Labtools 27-1434] Device xc7z020 (JTAG device index = 1) is programmed with a design that has no supported soft debug core(s) in it.
+# set sm [get_hw_sysmons -of_objects $dev]
+# if {[llength $sm]!=1} {error "No system monitor"}
+# for {set i 0} {$i<5} {incr i} {
+#  refresh_hw_sysmon $sm
+#  foreach p [list_property $sm] {
+#   if {[string match "*TEMP*" $p]} {puts "SENSOR $i $p [get_property $p $sm]"}
+#  }
+#  after 1000
+# }
+SENSOR 0 LOWER_TEMPERATURE -273.1
+SENSOR 0 LOWER_TEMPERATURE_SCALE CELSIUS
+SENSOR 0 MAX_TEMPERATURE 58.2
+SENSOR 0 MAX_TEMPERATURE_SCALE CELSIUS
+SENSOR 0 MIN_TEMPERATURE 37.2
+SENSOR 0 MIN_TEMPERATURE_SCALE CELSIUS
+SENSOR 0 SEQUENCER.AVG_TEMP 0
+SENSOR 0 SEQUENCER.CHSEL_TEMP 0
+SENSOR 0 TEMPERATURE 56.0
+SENSOR 0 TEMPERATURE_SCALE CELSIUS
+SENSOR 0 UPPER_TEMPERATURE -273.1
+SENSOR 0 UPPER_TEMPERATURE_SCALE CELSIUS
+SENSOR 1 LOWER_TEMPERATURE -273.1
+SENSOR 1 LOWER_TEMPERATURE_SCALE CELSIUS
+SENSOR 1 MAX_TEMPERATURE 58.2
+SENSOR 1 MAX_TEMPERATURE_SCALE CELSIUS
+SENSOR 1 MIN_TEMPERATURE 37.2
+SENSOR 1 MIN_TEMPERATURE_SCALE CELSIUS
+SENSOR 1 SEQUENCER.AVG_TEMP 0
+SENSOR 1 SEQUENCER.CHSEL_TEMP 0
+SENSOR 1 TEMPERATURE 55.9
+SENSOR 1 TEMPERATURE_SCALE CELSIUS
+SENSOR 1 UPPER_TEMPERATURE -273.1
+SENSOR 1 UPPER_TEMPERATURE_SCALE CELSIUS
+SENSOR 2 LOWER_TEMPERATURE -273.1
+SENSOR 2 LOWER_TEMPERATURE_SCALE CELSIUS
+SENSOR 2 MAX_TEMPERATURE 58.2
+SENSOR 2 MAX_TEMPERATURE_SCALE CELSIUS
+SENSOR 2 MIN_TEMPERATURE 37.2
+SENSOR 2 MIN_TEMPERATURE_SCALE CELSIUS
+SENSOR 2 SEQUENCER.AVG_TEMP 0
+SENSOR 2 SEQUENCER.CHSEL_TEMP 0
+SENSOR 2 TEMPERATURE 55.9
+SENSOR 2 TEMPERATURE_SCALE CELSIUS
+SENSOR 2 UPPER_TEMPERATURE -273.1
+SENSOR 2 UPPER_TEMPERATURE_SCALE CELSIUS
+SENSOR 3 LOWER_TEMPERATURE -273.1
+SENSOR 3 LOWER_TEMPERATURE_SCALE CELSIUS
+SENSOR 3 MAX_TEMPERATURE 58.2
+SENSOR 3 MAX_TEMPERATURE_SCALE CELSIUS
+SENSOR 3 MIN_TEMPERATURE 37.2
+SENSOR 3 MIN_TEMPERATURE_SCALE CELSIUS
+SENSOR 3 SEQUENCER.AVG_TEMP 0
+SENSOR 3 SEQUENCER.CHSEL_TEMP 0
+SENSOR 3 TEMPERATURE 56.0
+SENSOR 3 TEMPERATURE_SCALE CELSIUS
+SENSOR 3 UPPER_TEMPERATURE -273.1
+SENSOR 3 UPPER_TEMPERATURE_SCALE CELSIUS
+SENSOR 4 LOWER_TEMPERATURE -273.1
+SENSOR 4 LOWER_TEMPERATURE_SCALE CELSIUS
+SENSOR 4 MAX_TEMPERATURE 58.2
+SENSOR 4 MAX_TEMPERATURE_SCALE CELSIUS
+SENSOR 4 MIN_TEMPERATURE 37.2
+SENSOR 4 MIN_TEMPERATURE_SCALE CELSIUS
+SENSOR 4 SEQUENCER.AVG_TEMP 0
+SENSOR 4 SEQUENCER.CHSEL_TEMP 0
+SENSOR 4 TEMPERATURE 55.5
+SENSOR 4 TEMPERATURE_SCALE CELSIUS
+SENSOR 4 UPPER_TEMPERATURE -273.1
+SENSOR 4 UPPER_TEMPERATURE_SCALE CELSIUS
+# close_hw_target
+INFO: [Labtoolstcl 44-464] Closing hw_target localhost:3121/xilinx_tcf/Digilent/210248B77C8C
+# disconnect_hw_server
+# close_hw_manager
+# exit
+INFO: [Common 17-206] Exiting Vivado at Sun Dec 13 06:11:33 2026...

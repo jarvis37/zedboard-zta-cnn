@@ -1,0 +1,55 @@
+{
+  "url": "https://jarvis37.github.io/zta-cnn/demo/?build=b88fda8",
+  "warmup_s": 5,
+  "duration_s": 60,
+  "camera": "Integrated Camera (04f2:b7b9)",
+  "width": 640,
+  "height": 480,
+  "rows": 5,
+  "started": true,
+  "inputAlignmentErrors": 0,
+  "cameraRate": {
+    "total": 1795,
+    "fps": 29.916666666666668,
+    "windows": [
+      29.9,
+      29.9,
+      29.95
+    ],
+    "p95_ms": 49.70000000006985
+  },
+  "sent": {
+    "total": 1577,
+    "fps": 26.283333333333335,
+    "windows": [
+      26.9,
+      26,
+      25.95
+    ],
+    "p95_ms": 49.90000000002328
+  },
+  "maxDepth": 2,
+  "meanLag": 75.20169888693631,
+  "results": {
+    "total": 1577,
+    "fps": 26.283333333333335,
+    "windows": [
+      26.9,
+      26,
+      25.95
+    ],
+    "p95_ms": 49.90000000002328
+  },
+  "preview": {
+    "total": 1577,
+    "fps": 26.283333333333335,
+    "windows": [
+      26.9,
+      26,
+      25.95
+    ],
+    "p95_ms": 50
+  },
+  "hidden": 0,
+  "live": "live"
+}

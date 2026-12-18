@@ -1,0 +1,168 @@
+\section{Experimental Protocol}
+\subsection{Reference and classification checks}
+The host reference reads the exported flatbuffer and decodes tensor bounds, scales, offsets, filters and biases. It extracts sliding windows and converts the dot products to wide integers before fixed-point rescaling. The host retains labels separately from the raw inputs. The board receives image bytes and returns ten scores per image. For each run, we compare all bytes in image order, then compute predictions independently from the saved files.
+
+We use two levels of validation. A short diagnostic set includes one example per class and checks intermediate values. Full validation uses all 10,000 held-out inputs. At this second level, a confusion matrix $C$ counts examples with true class $i$ and predicted class $j$ at entry $C_{ij}$. For class $i$, precision $P_i$, recall $R_i$ and the harmonic mean $F_i$ are
+\begin{equation}
+P_i=\frac{C_{ii}}{\sum_j C_{ji}},\quad R_i=\frac{C_{ii}}{\sum_j C_{ij}},
+\quad F_i=\frac{2P_iR_i}{P_i+R_i}.
+\end{equation}
+With equal class sizes, mean recall equals overall accuracy.
+
+\subsection{Timing boundaries and controls}
+The processor comparison runs on one Cortex-A9 with caches enabled and NEON vector arithmetic. It uses the same exported network, pixel data, class order and arithmetic contract as the PL path. The A9 reads its cycle counter for the CPU implementation. For ZTA, an ARM observer timestamps ten shared-memory markers per image. Consecutive differences give input preparation, six feature convolutions, pooling and the final convolution. The observer adds synchronization and polling delay, particularly visible in short stages.
+
+For a pair of unsigned 32-bit counter readings $c_1,c_2$ we calculate milliseconds as
+\begin{equation}
+ t=\frac{(c_2-c_1)\bmod 2^{32}}{666666.667}.
+\end{equation}
+The nominal time base is 666.67 MHz. The modular difference handles a wrap between adjacent markers. We sum intervals within an image before finding the mean, median and 95th percentile. The reciprocal rate is $1000/\bar t$ images/s. Setup, model transfer, JTAG image upload and host readback are outside the interval. We report variation among images in a run. This does not estimate variation across independent builds or repeated cold starts.
+
+\subsection{Two distinct scaling experiments}
+In the execution experiment, we vary the number of active cores on a single routed four-core bitstream. A one-core command processes 16 output sites per tile and two cores process 32. All variants use the same 1,000-image subset. In a separate area study, the RTL settings \texttt{NUM\_PCORE} and \texttt{pid\_max\_c} change together before synthesis. That study estimates physical savings. Only the full design supplies routed timing and the measured execution platform.
+
+\section{Experimental Results and Discussion}
+\subsection{Recognition accuracy and implementation fidelity}
+\begin{figure}[!t]\centering
+\includegraphics[width=.92\columnwidth]{matrix.pdf}
+\caption{ZedBoard confusion matrix from the tuned 10,000-image run. Each row contains 1,000 images. Cell labels are counts. Logarithmic shading reveals smaller off-diagonal counts.}\label{matrix}
+\end{figure}
+\begin{table}[!t]\centering
+\caption{Per-class results from the tuned ZTA run. All metrics except counts are percentages.}\label{cls}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Class & Correct & Precision & Recall & F1\\\midrule
+Airplane &904&86.01&90.40&88.15\\
+Automobile &954&92.62&95.40&93.99\\
+Bird &830&84.44&83.00&83.71\\
+Cat &762&79.79&76.20&77.95\\
+Deer &869&87.34&86.90&87.12\\
+Dog &810&84.11&81.00&82.53\\
+Frog &920&89.23&92.00&90.60\\
+Horse &911&91.28&91.10&91.19\\
+Ship &941&93.73&94.10&93.91\\
+Truck &930&93.94&93.00&93.47\\\midrule
+Total correct &8,831&\multicolumn{3}{r@{}}{Top-1 accuracy 88.31\%}\\\bottomrule
+\end{tabular}
+\end{table}
+The tuned run yields 8,831 correct labels and 1,169 errors. All 100,000 score bytes agree with the independent integer reference. The ARM run reaches the same accuracy and score agreement. These checks answer different questions. Byte agreement establishes that both implementations evaluated the specified integer model consistently on these inputs. The remaining errors characterize the model's predictive performance.
+
+The earlier software evaluation recorded 88.30\% on UINT8 and 88.38\% on FP32. The board's 88.31\% differs from the earlier UINT8 figure by one net correct answer. Aggregate accuracy alone cannot identify which examples changed, or whether rounding caused the difference. We therefore use the integer reference for bit-level claims and keep the earlier interpreter accuracy as a separate measurement.
+
+Table~\ref{cls} and Fig.~\ref{matrix} locate the largest error groups. The network assigns 89 cats to dog and 96 dogs to cat. Together these account for $185/1169=15.83\%$ of all errors. Automobile and truck contribute 66 mutual errors. Cat recall trails automobile recall by 19.2 percentage points. The balanced test set rules out unequal test-class counts as the explanation. Inspecting the misclassified images would help separate loss of spatial detail from training-set ambiguity.
+
+\subsection{ARM and FPGA timing}
+\begin{table}[!t]\centering
+\caption{Same-board timing over 10,000 images per run. All four runs match the reference scores.}\label{time}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Implementation & Mean ms & Median ms & P95 ms & Images/s\\\midrule
+A9 NEON &39.426&39.426&39.458&25.36\\
+ZTA original &27.964&27.964&27.966&35.76\\
+ZTA tuned v1 &27.895&27.895&27.897&35.85\\
+ZTA tuned v2 &27.850&27.850&27.852&35.91\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{time} gives $39.42618/27.85048=1.416$ times the A9 rate. The mean saving is 11.576 ms, a 29.36\% reduction relative to the CPU. For an application requiring 30 results/s, a 33.33 ms period leaves approximately 5.48 ms after the tuned compute interval for any work that cannot overlap. This budget explains why system throughput requires a separate measurement.
+
+The first optimization packs pooling arithmetic and reads groups of four input pixels. Pooling improves, but input preparation increases from 0.188 to 0.206 ms. The second revision restores the original input loop, processes 16 pooling channels at a time and skips cache invalidation where RV32 never consumes the output. It saves a further 0.045 ms on average. The total gain over the original four-core implementation is 0.113 ms or about 0.40\%. Most of the advantage over ARM already exists before this tuning.
+
+\begin{figure}[!t]\centering
+\includegraphics[width=.98\columnwidth]{layers.pdf}
+\caption{Mean stage times with resident inputs. The widest difference occurs in C6, where the 128-channel reduction provides substantial parallel work.}\label{lt}
+\end{figure}
+\begin{table}[!t]\centering
+\caption{Stage attribution in milliseconds. Positive savings favor ZTA. Values are rounded independently.}\label{stage}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Stage & A9 & Original ZTA & Tuned ZTA & Saving\\\midrule
+Input &0.011&0.188&0.190&$-0.179$\\
+C1 &1.662&1.525&1.527&0.135\\
+C2 &8.112&6.711&6.706&1.406\\
+C3 &4.191&3.363&3.355&0.837\\
+C4 &9.312&6.323&6.315&2.997\\
+C5 &4.781&3.170&3.161&1.620\\
+C6 &11.290&6.131&6.130&5.159\\
+Average &0.048&0.425&0.343&$-0.295$\\
+C7 &0.020&0.127&0.125&$-0.104$\\\midrule
+Total &39.426&27.964&27.850&11.576\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{What explains the speedup?}
+Figure~\ref{lt} and Table~\ref{stage} show that C6 saves 5.159 ms, or 44.6\% of the net saving. C4 and C6 together explain about 70.5\%. C2, C4 and C6 perform equal MAC counts, yet the A9 time rises as channel depth grows. ZTA times for these layers span just 6.13--6.71 ms. Shape, packing and data movement therefore matter in addition to arithmetic count. Hardware counters for memory stalls would be needed to attribute the difference to one mechanism.
+
+The A9 completes three small stages faster. Input preparation, pooling and C7 cost an extra 0.577 ms together on ZTA. The final $1\times1$ classifier uses only one spatial position and ten outputs. It cannot fill 64 spatial lanes, and the second group has only two useful output channels. Moving just this stage to the A9 could save at most about 0.104 ms before synchronization and data transfer. A better first experiment would combine adjacent operations to avoid a buffer round trip.
+
+\subsection{Scaling and device utilization}
+\begin{table}[!t]\centering
+\caption{Active cores on the same four-core bitstream. Each row uses 1,000 examples and attains 88.2\% top-1.}\label{scale}
+\begin{tabular}{@{}rrrrr@{}}\toprule
+Active & Mean ms & Images/s & Speedup & Efficiency\\\midrule
+1 &85.214&11.74&$1.00\times$&100.0\%\\
+2 &47.025&21.27&$1.81\times$&90.6\%\\
+4 &27.962&35.76&$3.05\times$&76.2\%\\\bottomrule
+\end{tabular}
+\end{table}
+For $p$ active cores the speedup is $T_1/T_p$ and parallel efficiency is $T_1/(pT_p)$. Table~\ref{scale} shows the decline in efficiency as more cores share the path to memory. Ideal four-way division would yield 21.304 ms, about 6.66 ms below the observed time. Fixed controller work, tile boundaries and shared transfers are plausible contributors. The experiment cannot isolate their relative shares.
+
+\begin{table}[!t]\centering
+\caption{Physical synthesis variants and routed utilization. A BRAM tile is counted as one 36 Kb equivalent.}\label{area}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Build & LUT & Flip-flop & BRAM & DSP\\\midrule
+1 core, synthesis &26,059&36,554&91&29\\
+2 cores, synthesis &30,742&41,093&99&38\\
+4 cores, synthesis &39,878&50,174&115&56\\\midrule
+4 cores, routed &39,386&50,147&115&56\\
+XC7Z020 capacity &53,200&106,400&140&220\\
+Use (\%) &74.03&47.13&82.14&25.45\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{area} distinguishes synthesis estimates from post-route resource counts. The routed design leaves 25 block RAM tiles, while 164 DSP blocks remain. Adding processing cores therefore requires attention to local buffering before arithmetic capacity. The one-to-four-core synthesis increase is 24 RAM tiles and 13,819 LUTs. This trend cannot guarantee that a larger version will fit or close timing.
+
+The reported worst setup slack rounds to 0.000 ns and the worst hold slack is 0.034 ns under the applied clock and debug crossing constraints. The implementation meets the reported checks with little setup margin. A frequency increase or modified memory interface requires new timing and clock-domain crossing analysis.
+
+\subsection{Power and energy estimates}
+We compute scenario energy from Vivado on-chip power estimates and measured time. Since one watt times one millisecond equals one millijoule,
+\begin{equation}
+ E_{\rm image}\,[\mathrm{mJ}]=P_{\rm chip}\,[\mathrm{W}]\,
+ \bar t\,[\mathrm{ms}].
+\end{equation}
+\begin{table}[!t]\centering
+\caption{Scenario estimates. Only the time column comes from runtime measurements.}\label{power}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Scenario & Power (W) & Time (ms) & Energy (mJ)\\\midrule
+PS only, A9 &1.681&39.426&66.28\\
+PS + PL, original &3.245&27.964&90.74\\
+PS + PL, tuned &3.245&27.850&90.37\\\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{power} assumes unchanged average active power after tuning. The estimated energy rises by roughly 36\% over the PS-only case. To equal the CPU estimate at 27.850 ms, the active design would have to average about $66.28/27.850=2.38$ W. This is a useful target for activity reduction. It depends on the chosen PS-only baseline and switching assumptions.
+
+Both estimates omit external memory devices, supply conversion and other board loads. A physical comparison requires voltage and current samples over the same interval as $N$ completed predictions. For timestamps in seconds, one can integrate sampled powers $p_k=v_ki_k$ using
+\begin{equation}
+ E_{\rm gross}=\frac{1}{2N}\sum_{k=1}^{K-1}(p_k+p_{k+1})(t_{k+1}-t_k).
+\end{equation}
+This gives joules per image. An idle-subtracted result should be reported separately with an idle measurement for each configuration. We have no synchronized input-power trace.
+
+\section{Limitations and System Demonstration}
+\subsection{Robustness and interpretation}
+The earlier software study applied noise, blur, brightness, contrast and JPEG perturbations at five severity levels to 2,000 test images, following the corruption-testing approach in \cite{robust}. It reported a gap of at most 1.5 percentage points between FP32 and UINT8 across the evaluated levels. This bounds the observed difference between representations. Both models can still lose accuracy under severe corruption. The earlier Grad-CAM analysis \cite{grad} visualized class-sensitive regions of the last $8\times8$ feature map. Such examples help inspect failure cases, but cannot establish that the network always ignores the background.
+
+\subsection{External validity}
+The experiment covers one physical board, a small fixed-resolution dataset and one model trained for this operator set. The data do not establish performance on higher-resolution images or with a dual-core CPU baseline. Repeated alternating trials would quantify run-to-run uncertainty. A bus monitor could separate transfer stalls from compute time. Capturing the internal completion and write signals during a selected image would strengthen the link between scheduled operations and observed scores.
+
+\subsection{Brief live demonstration}
+A browser sends a centered $32\times32$ RGB crop through a local bridge and JTAG. The ZedBoard returns ten scores while two buffers overlap transfer and inference. A 60 s trial counted 1,577 replies, or 26.28 predictions/s. This illustrates integration under camera and communication overhead. The test used no ground-truth labels and contributes no accuracy samples.
+
+\section{Conclusion and Future Directions}
+The ZedBoard implementation executed all seven convolutions and reproduced every output byte of the integer reference on CIFAR-10. Relative to the same-board Cortex-A9, the tuned design reduced mean time by 11.576 ms and retained 88.31\% accuracy. The two largest contributors were C6 and C4. The routed area and active-core results suggest investigating buffer reuse and transfer scheduling before adding more arithmetic units. The next evaluation should combine direct power measurement with repeated controlled trials. For model quality, the largest observed error pair motivates a validation-set study of cat and dog features before any further held-out testing.
+
+\appendices
+\section{Reproducing the Reported Measurements}
+The project archive separates software artifacts, physical implementation and benchmark logs. The exported model is 297,552 bytes. Its SHA-256 digest, printed in two consecutive halves, is\par
+\noindent\texttt{e140980e6a5cb9653f99065fc69c0c2c}\\
+\texttt{83f052ab21fc836618c1c4a3ad539cce}.\par
+Use a working copy of \texttt{ZTA\_Benchmarks}. Run \texttt{python analyze.py} to recompute intervals, score equality and the summary tables from archived binaries. The script \texttt{hostcheck.py} regenerates the reference and overwrites its output. Compare \texttt{summary.csv}, \texttt{stage\_means\_ms.csv} and \texttt{synthesis.csv} with the timing and area tables. The routed reports are in \texttt{ZTA\_Bus64}. The training histories are stored under \texttt{site/artifacts}.
+
+To repeat the tuned run on the configured board, use \texttt{python bench.py 4pool 10000} with the matching Vitis toolchain. This resets the board and replaces run files. Archive the previous results first. Compare the new scores with the frozen integer reference before interpreting any timing difference.
+
+\input{audit}
+\section*{Acknowledgment}
+The authors thank Dr. Abhishek Sharma for supervision and technical guidance, and V. Nguyen for making the ztachip architecture and software publicly available.
