@@ -1,0 +1,14 @@
+* text=auto
+*.bin binary
+*.bit binary
+*.elf binary
+*.xsa binary
+*.tflite binary
+*.keras binary
+*.img binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.cmd text eol=crlf
+*.sh text eol=lf
